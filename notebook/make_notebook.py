@@ -38,12 +38,17 @@ REPO_URL = "{repo_url}"
 WORK = "/kaggle/working" if os.path.exists("/kaggle/working") else os.getcwd()
 os.chdir(WORK)
 
-# 1. Get the code.
+# 1. Get the code: from an attached dataset if there is one, otherwise clone it from GitHub.
 if not os.path.exists("repo"):
-    subprocess.run(["git", "clone", "--depth", "1", REPO_URL, "repo"], check=True)
+    attached = glob.glob("/kaggle/input/**/run_all.py", recursive=True)
+    if attached:
+        shutil.copytree(os.path.dirname(attached[0]), "repo")
+    else:
+        subprocess.run(["git", "clone", "--depth", "1", REPO_URL, "repo"], check=True)
 os.chdir("repo")
+print("code folder:", sorted(os.listdir(".")))
 
-# 2. Find the three competition files anywhere under /kaggle/input (or the current folder) and copy them to data/.
+# 2. Find the three competition files anywhere under /kaggle/input (or next to the notebook) and copy them to data/.
 os.makedirs("data", exist_ok=True)
 for name in ["train.csv", "test.csv", "sample_submission.csv"]:
     hits = glob.glob(f"/kaggle/input/**/{{name}}", recursive=True) + glob.glob(f"../**/{{name}}", recursive=True)

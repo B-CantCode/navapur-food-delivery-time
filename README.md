@@ -7,12 +7,12 @@ Task: predict `delivery_minutes` for 33,061 orders from 77,382 past orders. Scor
 |---|---|
 | Organisers' baseline | 6.651 |
 | Our physics model alone | 5.991 |
-| Best single model (hybrid + rider timeline, depth 8) | TBD |
-| Final blend, out-of-fold (nested CV) | TBD |
-| Final blend, public leaderboard | TBD |
+| Best single model (hybrid + rider timeline, depth 8), out-of-fold | 4.930 |
+| Final blend, out-of-fold (nested CV) | 4.897 |
+| Final blend, public leaderboard | 4.866 |
 
 Everything here rebuilds from `train.csv` and `test.csv` only: no external data, no hand-labelling, no cached results.
-`python run_all.py` runs every stage. A notebook that does the same is in `notebook/`.
+`python run_all.py` runs every stage (about 3 hours on 8 CPU threads; a clean rebuild reproduced our submitted file exactly). A notebook that does the same is in `notebook/`.
 
 ---
 
