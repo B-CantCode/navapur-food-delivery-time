@@ -1,0 +1,8 @@
+# competition data must never be uploaded
+data/
+# stage outputs (rebuilt by run_all.py)
+work/
+submission.csv
+__pycache__/
+*.pyc
+.ipynb_checkpoints/

@@ -1,0 +1,86 @@
+"""Writes navapur_reproduce.ipynb (the Kaggle / Colab notebook) next to this file.
+
+Usage:  python notebook/make_notebook.py  https://github.com/<user>/<repo>.git
+The notebook clones the repo, finds the competition files, runs run_all.py and checks the result.
+"""
+import json
+import os
+import sys
+
+repo_url = sys.argv[1] if len(sys.argv) > 1 else 'REPLACE_WITH_REPO_URL'
+
+
+def markdown(text):
+    return {'cell_type': 'markdown', 'metadata': {}, 'source': text.strip('\n').splitlines(keepends=True)}
+
+
+def code(text):
+    return {'cell_type': 'code', 'metadata': {}, 'execution_count': None, 'outputs': [],
+            'source': text.strip('\n').splitlines(keepends=True)}
+
+
+cells = [
+    markdown("""
+# Navapur Food Delivery Time: reproducing our submission from raw data
+
+This notebook rebuilds our final `submission.csv` from `train.csv` and `test.csv` only (no cached results, no external data).
+It runs every stage in `run_all.py`: physics model, boosted trees, our hybrids, the rider-timeline features,
+our six-model stack (two small neural nets use the GPU), and the final blend.
+
+**Story and findings:** `STORY.md` and `FINDINGS.md` in the repo. **Run time:** several hours (a GPU is used for the nets only).
+
+Before running: attach the competition files as an input (a dataset that contains `train.csv`, `test.csv`, `sample_submission.csv`).
+"""),
+    code(f"""
+import glob, os, shutil, subprocess, sys
+
+REPO_URL = "{repo_url}"
+WORK = "/kaggle/working" if os.path.exists("/kaggle/working") else os.getcwd()
+os.chdir(WORK)
+
+# 1. Get the code.
+if not os.path.exists("repo"):
+    subprocess.run(["git", "clone", "--depth", "1", REPO_URL, "repo"], check=True)
+os.chdir("repo")
+
+# 2. Find the three competition files anywhere under /kaggle/input (or the current folder) and copy them to data/.
+os.makedirs("data", exist_ok=True)
+for name in ["train.csv", "test.csv", "sample_submission.csv"]:
+    hits = glob.glob(f"/kaggle/input/**/{{name}}", recursive=True) + glob.glob(f"../**/{{name}}", recursive=True)
+    if not hits:
+        raise FileNotFoundError(f"{{name}} not found. Attach the competition data as an input.")
+    shutil.copy(hits[0], f"data/{{name}}")
+print(sorted(os.listdir("data")))
+"""),
+    code("""
+# 3. Check the libraries and the GPU.
+import importlib
+for lib in ["numpy", "pandas", "scipy", "sklearn", "lightgbm", "xgboost", "catboost", "torch"]:
+    print(lib, importlib.import_module(lib).__version__)
+import torch
+print("GPU available:", torch.cuda.is_available())
+"""),
+    code("""
+# 4. Run the whole pipeline (several hours). Output is printed stage by stage.
+!python run_all.py
+"""),
+    code("""
+# 5. Check the result.
+import pandas as pd
+sub = pd.read_csv("submission.csv")
+print(sub.shape, sub.columns.tolist(), "| missing values:", int(sub.isna().sum().sum()))
+print(sub.delivery_minutes.describe().round(2))
+shutil.copy("submission.csv", "/kaggle/working/submission.csv") if os.path.exists("/kaggle/working") else None
+"""),
+]
+
+notebook = {
+    'cells': cells,
+    'metadata': {'kernelspec': {'display_name': 'Python 3', 'language': 'python', 'name': 'python3'},
+                 'language_info': {'name': 'python'}},
+    'nbformat': 4, 'nbformat_minor': 5,
+}
+path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'navapur_reproduce.ipynb')
+with open(path, 'w', encoding='utf-8') as f:
+    json.dump(notebook, f, indent=1)
+print('wrote', path)
