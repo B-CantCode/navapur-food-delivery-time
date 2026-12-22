@@ -6,7 +6,7 @@ Each idea becomes a question with a number as the answer.
   3. Is cash-on-delivery slower (finding change)?
   4. Do big orders wait longer?
 
-Run (repo root):  python learn/d3_hypotheses.py
+Run (repo root):  python analysis/d3_hypotheses.py
 """
 import numpy as np
 import pandas as pd

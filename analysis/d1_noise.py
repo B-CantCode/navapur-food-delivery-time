@@ -4,7 +4,7 @@ Question: if we had a PERFECT model, how big would the leftover error still be?
 Idea:     look at the mistakes on a "clean" slice of orders where we understand the structure
           (no river crossing, no confused rider group, no storm day). What is left there is mostly noise.
 
-Run (repo root):  python learn/d1_noise.py
+Run (repo root):  python analysis/d1_noise.py
 """
 import numpy as np
 import pandas as pd

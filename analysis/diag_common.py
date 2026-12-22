@@ -9,7 +9,7 @@ It loads, for every TRAIN order:
 "Out-of-fold" means the model never saw that order while learning, so the residual is an honest mistake.
 
 Run the scripts from the repo root, after stages 3 and 5 of run_all.py have finished:
-    python learn/d1_noise.py
+    python analysis/d1_noise.py
 """
 import os
 import sys

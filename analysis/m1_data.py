@@ -1,4 +1,4 @@
-"""Module 1: look at the data. Run from the repo root:  python learn/m1_data.py
+"""Module 1: look at the data. Run from the repo root:  python analysis/m1_data.py
 (needs data/train.csv and data/test.csv)"""
 import pandas as pd, numpy as np
 

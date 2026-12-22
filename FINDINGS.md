@@ -80,7 +80,7 @@ Each block: what, how we came across it, how we proved it, what it was worth.
 ### 2.8 Destination hubs
 - About 3,693 hubs at 40 m. About 10% of drops add +8 to +11.5 minutes. Found by clustering drop points and checking the residual.
 
-### 2.9 Where the error lives (run `learn/d1_noise.py` and `learn/d2_error_budget.py`)
+### 2.9 Where the error lives (run `analysis/d1_noise.py` and `analysis/d2_error_budget.py`)
 Out-of-fold RMSE of our best single model is 4.9956. Splitting all orders into four slices that do not overlap:
 
 | Slice | Rows | RMSE | Share of squared error |
@@ -91,7 +91,7 @@ Out-of-fold RMSE of our best single model is 4.9956. Splitting all orders into f
 | Crossing the river | 14.6% | 7.29 | 31.1% |
 
 - On the clean slice the mistake (as a share of predicted time) has a robust sd of 9.6%. The noise law fit is variance = 3.14 + (0.078 x prediction)^2, so about 1.8 min fixed plus 7.8% relative. The upper tail is heavier than a bell curve (1.1% beyond +3 sd against 0.13%).
-**Gaussian check on clean orders** (mistake as a share of the prediction, `learn/d1_noise.py`):
+**Gaussian check on clean orders** (mistake as a share of the prediction, `analysis/d1_noise.py`):
 
 | Quantile | Observed | Bell curve with the same median and robust sd |
 |---|---|---|

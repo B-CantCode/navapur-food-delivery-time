@@ -4,7 +4,7 @@ For each group of orders we compare its share of the ROWS with its share of the 
 A group with a small row-share but a big SSE-share is where the model is weakest.
 Then we try to fix the weak groups with a small extra model. If the fix does not help out of fold, we drop it.
 
-Run (repo root):  python learn/d2_error_budget.py
+Run (repo root):  python analysis/d2_error_budget.py
 """
 import lightgbm as lgb
 import numpy as np
