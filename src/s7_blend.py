@@ -15,21 +15,29 @@ How we check the weights are not overfit ("nested" cross-validation)
   3. Use those weights on the 5th part, which they have never seen.
   4. Repeat for every part. The RMSE of all these honest predictions is the "nested CV" score.
 
-Run (from the repo root, after the other stages):  python src/s7_blend.py
+Run (from the repo root, after the other stages):  python src/s7_blend.py   (add --include-older to blend the older models too)
 """
+import argparse
+
 import numpy as np
 import pandas as pd
 from scipy.optimize import minimize
 from sklearn.model_selection import KFold
 
 # Every model we blend: (name, file). Each file holds 'oof' (train predictions) and 'pred' (test predictions).
+# The final blend uses these two, plus the log-target CatBoost from stage 1 (added in main()).
 MODEL_FILES = [
-    ('hybrid_w9', 'work/hybrid_w9.npz'),         # stage 2: hybrid on the v16 base, with the 9-week cycle
-    ('hybrid2', 'work/hybrid2.npz'),             # stage 4: hybrid on the v49 base, depth 6
-    ('hybrid_cb8', 'work/hybrid_cb8.npz'),       # stage 5: hybrid on the v49 base, depth 8
-    ('hybrid_tl', 'work/hybrid_tl.npz'),         # stage 8: hybrid plus rider-timeline features, depth 6
-    ('hybrid_tl8', 'work/hybrid_tl8.npz'),       # stage 8: hybrid plus rider-timeline features, depth 8
-    ('our_v6', 'work/v6.npz'),                   # stage 6: our six-model stack
+    ('our_v6', 'work/v6.npz'),                   # stage 2: our six-model stack
+    ('hybrid_cat', 'work/hybrid_cat.npz'),       # stage 4: hybrid with CatBoost categorical columns (the main model)
+]
+
+# The older models. With --include-older they are blended too (in the final blend their weight was 0).
+OLDER_MODEL_FILES = [
+    ('hybrid_w9', 'work/hybrid_w9.npz'),         # hybrid on the v16 base, with the 9-week cycle
+    ('hybrid2', 'work/hybrid2.npz'),             # hybrid on the v49 base, depth 6
+    ('hybrid_cb8', 'work/hybrid_cb8.npz'),       # hybrid on the v49 base, depth 8
+    ('hybrid_tl', 'work/hybrid_tl.npz'),         # hybrid plus rider-timeline features, depth 6
+    ('hybrid_tl8', 'work/hybrid_tl8.npz'),       # hybrid plus rider-timeline features, depth 8
 ]
 
 
@@ -54,9 +62,14 @@ def main():
     minutes = pd.read_csv('data/train.csv')['delivery_minutes'].values
     test_ids = pd.read_csv('data/sample_submission.csv')['id'].values
 
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--include-older', action='store_true', help='also blend the older hybrid models')
+    args = parser.parse_args()
+    model_files = (OLDER_MODEL_FILES + MODEL_FILES) if args.include_older else MODEL_FILES
+
     # Collect every model's out-of-fold and test predictions.
     models = {}
-    for name, path in MODEL_FILES:
+    for name, path in model_files:
         saved = np.load(path)
         models[name] = (saved['oof'], saved['pred'])
 

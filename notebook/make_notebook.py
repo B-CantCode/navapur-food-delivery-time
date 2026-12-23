@@ -24,14 +24,14 @@ cells = [
 # Navapur Food Delivery Time: reproducing our submission from raw data
 
 This notebook rebuilds our final `submission.csv` from `train.csv` and `test.csv` only (no cached results, no external data).
-It runs every stage in `run_all.py`: physics model, boosted trees, our hybrids, the rider-timeline features,
-our six-model stack (two small neural nets use the GPU), and the final blend.
+It runs every stage in `run_all.py`: physics model and boosted trees, our six-model stack (two small neural nets use the GPU),
+the rider-timeline features, the main model (CatBoost with categorical columns, the slow stage) and the final blend.
 
-**Story and findings:** `README.md` and `FINDINGS.md` in the repo. **Run time:** about 5 to 6 hours on a Kaggle T4 (the GPU is used for the two small nets only).
+**Story and findings:** `README.md` and `FINDINGS.md` in the repo. **Run time:** several hours on a Kaggle T4 (the GPU is used for the two small nets only; the main model runs on the CPU and is the slow part).
 
-**What to expect.** The final stage prints `nested-CV 4.8988` here (4.8969 on our own machine; the small difference is hardware and thread order).
-Our submitted file scored 4.86580 public; the output of this notebook scored 4.86557 public.
-Stage scores to look for (out-of-fold RMSE): hybrids 5.030 / 5.022 / 5.000, stack 5.648, timeline hybrids 4.954 / 4.936, final blend 4.899.
+**What to expect.** On our own machine the main model scores 4.7289 out of fold and the final stage prints `nested-CV 4.7230` with weights about 0.066 (stack), 0.908 (main model), 0.026 (log-target CatBoost).
+Our submitted file scored 4.79838 public. Other stage scores (out-of-fold RMSE): physics model 5.991, stack 5.648.
+Small differences from run to run are expected (hardware and thread order).
 
 Before running: attach the competition files as an input (a dataset that contains `train.csv`, `test.csv`, `sample_submission.csv`).
 """),

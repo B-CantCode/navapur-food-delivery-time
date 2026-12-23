@@ -7,12 +7,13 @@ Task: predict `delivery_minutes` for 33,061 orders from 77,382 past orders. Scor
 |---|---|
 | Predict the same average for every order (what the sample file does) | about 18.5 |
 | Our physics model alone | 5.991 |
-| Best single model (hybrid + rider timeline, depth 8), out-of-fold | 4.930 |
-| Final blend, out-of-fold (nested CV) | 4.897 |
-| Final blend, public leaderboard | 4.866 |
+| Hybrid with our own key averages + rider timeline (depth 8), out-of-fold | 4.930 |
+| Hybrid with CatBoost's own categorical handling + rider timeline (the main model), out-of-fold | 4.729 |
+| Final blend, out-of-fold (nested CV) | 4.723 |
+| Final blend, public leaderboard | 4.798 |
 
 Everything here rebuilds from `train.csv` and `test.csv` only: no external data, no hand-labelling, no cached results.
-`python run_all.py` runs every stage (about 3 hours on 8 CPU threads; a clean rebuild reproduced our submitted file exactly). A notebook that does the same is in `notebook/`.
+`python run_all.py` runs the 5 stages of the final pipeline (the main model alone takes about 3.5 hours on 8 CPU threads). A notebook that does the same is in `notebook/`. An earlier version of the pipeline (our own key averages, blend 4.866 public) was rebuilt from scratch and reproduced its submitted file exactly; the categorical version is being reproduced the same way (see the notebook).
 
 ---
 
@@ -52,37 +53,36 @@ On ordinary orders (56% of rows) our error is already 3.69. The rest sits in thr
 ## How the prediction is built
 
 ```
-physics model (ALS)  ->  boosted trees learn its mistakes  ->  hybrids with our own features
-                                                               + rider timeline features
-                                                                        |
-                          our six-model stack  ---------------->  convex blend  ->  submission.csv
+physics model (ALS)  ->  CatBoost learns its mistakes, with the keys as categories
+                         (our features + rider timeline features)
+                                         |
+        our six-model stack, log-target CatBoost ->  convex blend  ->  submission.csv
 ```
 
 | Stage | Script | What it does |
 |---|---|---|
-| 1 | `src/s1_v16_gemini.py` | physics model v16 (river v3) and CatBoost |
-| 2 | `src/s_hybrid.py` | hybrid on the v16 base, with the 9-week cycle |
-| 3 | `src/s3_v49_physics.py` | physics model v5 (river v4) and boosted trees |
-| 4, 5 | `src/s_hybrid.py` | hybrids on the v49 base (depth 6 and 8) |
-| 6 | `src/s6_stack_v6.py` | six-model stack: LightGBM, XGBoost, CatBoost, per-partner CatBoost, two neural nets (GPU) |
-| 7 | `src/s_timeline.py` | rider timeline features |
-| 8, 9 | `src/s_hybrid.py --extra ...` | hybrids with timeline features (depth 6 and 8) |
-| 10 | `src/s7_blend.py` | convex blend, weights checked with nested cross-validation |
+| 1 | `src/s3_v49_physics.py` | physics model (ALS, river v4) and boosted trees (the log-target CatBoost is used in the blend) |
+| 2 | `src/s6_stack_v6.py` | six-model stack: LightGBM, XGBoost, CatBoost, per-partner CatBoost, two neural nets (GPU) |
+| 3 | `src/s_timeline.py` | rider timeline features |
+| 4 | `src/s_hybrid_cat.py` | the main model: CatBoost learns the physics model's mistakes, with the keys given as categories |
+| 5 | `src/s7_blend.py` | convex blend, weights checked with nested cross-validation |
+
+`python run_all.py --with-older` also runs the earlier models (`s1_v16_gemini.py`, `s_hybrid.py`: hybrids with our own key averages). They scored 4.93 to 5.03 and get weight 0 in the final blend, but the analysis scripts read one of them.
 
 Shared code: `src/dataset.py` (loading and cleaning), `src/features.py` (queue, river, key averages).
 
 ## Reproduce
 
 ```
-python run_all.py            # all stages, a few hours; a GPU is used only for the two small neural nets
-python run_all.py --start 6  # resume from a stage (earlier outputs are kept in work/)
+python run_all.py            # the 5 stages, several hours; a GPU is used only for the two small neural nets
+python run_all.py --start 4  # resume from a stage (earlier outputs are kept in work/)
 ```
 Put `train.csv`, `test.csv`, `sample_submission.csv` in `data/` first. Libraries: numpy, pandas, scipy, scikit-learn, lightgbm, xgboost, catboost, torch.
 
 ## Evidence scripts (`analysis/`)
-Run after stages 3 and 5: `d1_noise.py` (where the error sits), `d2_error_budget.py` (the hard slices and why our fixes failed), `d3_hypotheses.py` (storm, order value, cash and items tests). `m1_data.py` is a first look at the data.
+Run after `python run_all.py --with-older`: `d1_noise.py` (where the error sits), `d2_error_budget.py` (the hard slices and why our fixes failed), `d3_hypotheses.py` (storm, order value, cash and items tests). `m1_data.py` is a first look at the data.
 
 ## Credits and honest notes
 - AI assistants were used throughout (allowed by the rules). The physics-model stages (`s1`, `s3`) and the first version of the timeline idea (`s_timeline.py`) came from a collaborator's AI-built scripts; we rebuilt them from raw data, checked them number for number, and rewrote parts in plainer style. The hybrids, the queue, river and key-average features, the stack, the blend and the analysis are ours.
 - Neural nets and boosted trees use fixed seeds, but GPU kernels are not fully deterministic, so a rerun can differ by a few hundredths.
-- Out-of-fold scores matched the public leaderboard within about 0.04 every time we checked.
+- Out-of-fold scores matched the public leaderboard within about 0.04 until the categorical model. For that model the out-of-fold blend (4.723) is about 0.075 better than the public score (4.798): the gain over the previous best is real (4.866 to 4.798) but smaller than the out-of-fold estimate suggested.
