@@ -27,7 +27,11 @@ This notebook rebuilds our final `submission.csv` from `train.csv` and `test.csv
 It runs every stage in `run_all.py`: physics model, boosted trees, our hybrids, the rider-timeline features,
 our six-model stack (two small neural nets use the GPU), and the final blend.
 
-**Story and findings:** `STORY.md` and `FINDINGS.md` in the repo. **Run time:** several hours (a GPU is used for the nets only).
+**Story and findings:** `README.md` and `FINDINGS.md` in the repo. **Run time:** about 5 to 6 hours on a Kaggle T4 (the GPU is used for the two small nets only).
+
+**What to expect.** The final stage prints `nested-CV 4.8988` here (4.8969 on our own machine; the small difference is hardware and thread order).
+Our submitted file scored 4.86580 public; the output of this notebook scored 4.86557 public.
+Stage scores to look for (out-of-fold RMSE): hybrids 5.030 / 5.022 / 5.000, stack 5.648, timeline hybrids 4.954 / 4.936, final blend 4.899.
 
 Before running: attach the competition files as an input (a dataset that contains `train.csv`, `test.csv`, `sample_submission.csv`).
 """),
@@ -76,6 +80,12 @@ sub = pd.read_csv("submission.csv")
 print(sub.shape, sub.columns.tolist(), "| missing values:", int(sub.isna().sum().sum()))
 print(sub.delivery_minutes.describe().round(2))
 shutil.copy("submission.csv", "/kaggle/working/submission.csv") if os.path.exists("/kaggle/working") else None
+
+# 6. Same ids as the sample file, no missing values, predictions in a sensible range.
+sample = pd.read_csv("data/sample_submission.csv")
+assert (sub.id.values == sample.id.values).all(), "ids differ from sample_submission.csv"
+assert sub.delivery_minutes.notna().all() and sub.delivery_minutes.between(6, 200).all()
+print("submission.csv is valid: ready to upload.")
 """),
 ]
 
