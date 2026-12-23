@@ -13,7 +13,7 @@ Task: predict `delivery_minutes` for 33,061 orders from 77,382 past orders. Scor
 | Final blend, public leaderboard | 4.798 |
 
 Everything here rebuilds from `train.csv` and `test.csv` only: no external data, no hand-labelling, no cached results.
-`python run_all.py` runs the 5 stages of the final pipeline (the main model alone takes about 3.5 hours on 8 CPU threads). A notebook that does the same is in `notebook/`. An earlier version of the pipeline (our own key averages, blend 4.866 public) was rebuilt from scratch and reproduced its submitted file exactly; the categorical version is being reproduced the same way (see the notebook).
+`python run_all.py` runs the 5 stages of the final pipeline (the main model alone takes about 3.5 hours on 8 CPU threads). A notebook that does the same is in `notebook/`. An earlier version of the pipeline (our own key averages, blend 4.866 public) was rebuilt from scratch and reproduced its submitted file exactly; the categorical version was run end to end on Kaggle (about 3 hours): main model 4.7298 out of fold (4.7289 on our machine), blend nested-CV 4.7239 (4.7230), weights 0.067 / 0.907 / 0.026. The Kaggle prediction file is not byte-identical to our local one (rmse 0.27 between the two files, because CatBoost's tree counts depend on the thread setup), so we also submitted the Kaggle-made file; its public score is listed in the notebook.
 
 ---
 
@@ -46,7 +46,7 @@ A rider's rating repeats on a 63-day cycle. Adding the position in the cycle imp
 Line up one rider's orders in time. The gap to the previous and next order, and how far the rider had to ride from the last drop to this restaurant, say how long a delivery can have taken. These "timeline" features use only the inputs of train and test orders (never the target) and gave a further gain.
 
 ### Night. What is left
-On ordinary orders (56% of rows) our error is already 3.69. The rest sits in three hard slices: river crossings, rider fingerprints shared by several riders, and storm days. Every extra model we tried there got worse out of fold, so we left them out (see `analysis/d2_error_budget.py`). We do not claim to know the true noise floor.
+On ordinary orders (56% of rows: no river crossing, no shared rider fingerprint, no storm day) the error of our older model was 3.69 and that of the categorical model is 3.49. The rest sits in hard slices: river crossings (7.29 down to 6.74) and rider fingerprints shared by several riders (9.16 down to 8.85). Separate add-on models tried on those slices got worse out of fold (`analysis/d2_error_budget.py`, run on the older model), but the categorical main model improved every slice, so part of the "hard" error was recoverable. A floor measured from one model's residuals moves when the model improves (the clean-slice error went below the 3.87 "bell-curve floor" we had computed from the older model), so we do not claim to know the true noise floor.
 
 ---
 

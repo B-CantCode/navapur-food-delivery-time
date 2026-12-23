@@ -31,7 +31,7 @@ the rider-timeline features, the main model (CatBoost with categorical columns, 
 
 **What to expect.** On our own machine the main model scores 4.7289 out of fold and the final stage prints `nested-CV 4.7230` with weights about 0.066 (stack), 0.908 (main model), 0.026 (log-target CatBoost).
 Our submitted file scored 4.79838 public. Other stage scores (out-of-fold RMSE): physics model 5.991, stack 5.648.
-Small differences from run to run are expected (hardware and thread order).
+Kaggle run (about 3 hours): main model 4.7298 out of fold, nested-CV 4.7239, weights 0.067 / 0.907 / 0.026. The prediction file differs slightly from the one made on our machine (hardware and thread order change the number of trees), so run-to-run differences are expected.
 
 Before running: attach the competition files as an input (a dataset that contains `train.csv`, `test.csv`, `sample_submission.csv`).
 """),
