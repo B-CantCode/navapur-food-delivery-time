@@ -5,7 +5,7 @@ Task: predict `delivery_minutes` for 33,061 orders from 77,382 past orders. Scor
 
 | | RMSE |
 |---|---|
-| Organisers' baseline | 6.651 |
+| Predict the same average for every order (what the sample file does) | about 18.5 |
 | Our physics model alone | 5.991 |
 | Best single model (hybrid + rider timeline, depth 8), out-of-fold | 4.930 |
 | Final blend, out-of-fold (nested CV) | 4.897 |
