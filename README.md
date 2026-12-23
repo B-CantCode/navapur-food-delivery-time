@@ -13,7 +13,7 @@ Task: predict `delivery_minutes` for 33,061 orders from 77,382 past orders. Scor
 | Final blend, public leaderboard | 4.798 |
 
 Everything here rebuilds from `train.csv` and `test.csv` only: no external data, no hand-labelling, no cached results.
-`python run_all.py` runs the 5 stages of the final pipeline (the main model alone takes about 3.5 hours on 8 CPU threads). A notebook that does the same is in `notebook/`. An earlier version of the pipeline (our own key averages, blend 4.866 public) was rebuilt from scratch and reproduced its submitted file exactly; the categorical version was run end to end on Kaggle (about 3 hours): main model 4.7298 out of fold (4.7289 on our machine), blend nested-CV 4.7239 (4.7230), weights 0.067 / 0.907 / 0.026. The Kaggle prediction file is not byte-identical to our local one (rmse 0.27 between the two files, because CatBoost's tree counts depend on the thread setup).
+`python run_all.py` runs the 5 stages of the final pipeline (the main model alone takes about 3.5 hours on 8 CPU threads). A notebook that does the same is in `notebook/`. An earlier version of the pipeline (our own key averages, blend 4.866 public) was rebuilt from scratch and reproduced its submitted file exactly; the categorical version was run end to end on Kaggle (about 3 hours): main model 4.7298 out of fold (4.7289 on our machine), blend nested-CV 4.7239 (4.7230), weights 0.067 / 0.907 / 0.026. The Kaggle prediction file is not byte-identical to our local one (rmse 0.27 between the two files, because CatBoost's tree counts depend on the thread setup). The Kaggle-made file scored 4.80171 on the public leaderboard (our local file: 4.79838).
 
 ---
 
