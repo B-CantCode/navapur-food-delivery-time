@@ -10,7 +10,7 @@ The data behaves like a **simulator**, not like a scrape of real deliveries. We 
 
 1. Three delivery **partners** with different pace and bias (visible in the timestamp format).
 2. About 545 **restaurants** and about 300 **riders** that can be recovered from noisy GPS and rider attributes.
-3. A hidden **river with four bridges** that forces a detour for 14% of trips.
+3. A hidden **river with three bridges** that forces a detour for 14% of trips.
 4. A **kitchen queue** at each restaurant.
 5. **Storm days** (about 19 of 120) that slow the whole city.
 6. A **9-week cycle** in rider rating.
@@ -25,7 +25,7 @@ Read this as a recipe. Each line is something we could measure.
 
 ```
 city        = a small fictional city "Navapur" (about 16.52 N, 75.04 E)
-river       = a polyline across the city, crossable only at 4 bridges
+river       = a polyline across the city, crossable only at 3 bridges
 restaurants = ~545 fixed points (GPS jittered per order), each with a cuisine and its own base prep time
 riders      = ~300 people: partner, vehicle, age, rating -> each has a speed
 partners    = A, B, C   (different timestamp formats; C is in UTC; C is about +11 min slower)
@@ -34,7 +34,7 @@ for each order:
     travel = road_distance(restaurant -> bridge -> drop if it crosses the river else straight line)
              x rider pace x hour-of-day multiplier x day multiplier (storm days are slower)
     kitchen = restaurant base time + queue effect (orders in the last 15-30 min)
-    extras  = items, cash on delivery (small), drop hub (+8 to +11.5 min for ~10% of drops)
+    extras  = items, cash on delivery (small), drop hub (about +5 to +10 min after shrinking, for 10 to 20% of measurable hubs)
     delivery_minutes = (travel + kitchen + extras) x multiplicative noise + small additive noise + rare random delays
 ```
 
@@ -57,9 +57,9 @@ Each block: what, how we came across it, how we proved it, what it was worth.
 - **Came across it:** `rider_age`, `rider_rating`, vehicle and partner repeat in fixed combinations.
 - **Proof:** the fingerprint (partner, vehicle, age, rating) gives about 300 riders. Their pace differs stably across the 120 days. Caveat: 83 coarser (partner, vehicle, age) groups hide two or more people, which is the main remaining error (section 4).
 
-### 2.4 A hidden river with four bridges
+### 2.4 A hidden river with three bridges
 - **Came across it:** the straight-line distance predicts time well on one side of the city and badly across it. Plotting the residual by position showed a line.
-- **Proof:** we fitted a polyline river plus four bridge crossings; 14.4% of trips cross, and for those the route is restaurant, bridge, drop. Fit improved on held-out rows; the shape was confirmed by an independent fit. All four vehicle types use all four bridges, and alleys or bypasses do not exist (every vehicle pays the full detour; straight-line p=2 fits best).
+- **Proof:** we fitted a polyline river plus bridge crossings; 14.4% of trips cross, and for those the route is restaurant, bridge, drop. With the same physics model, held-out RMSE falls from 8.55 (straight line) to 5.99 (river route); with the finer river line, removing any of the 3 bridges raises it to 8.8 to 9.7, and adding a 4th at 16.579 makes it worse (6.01 to 6.49). Using the second-best bridge fits worse than the best one. An earlier, coarser river file had 4 bridges; the extra one only helped because that line was less accurate. All four vehicle types use the bridges, and alleys or bypasses do not exist (every vehicle pays the full detour; straight-line p=2 fits best).
 - **Worth:** the single biggest structural feature. Crossing trips are 14.6% of rows but 31% of the remaining squared error, and that error is now unexplained by geometry (see 4.1).
 - Figures: `eda/06_maps.png`, `eda/09_city_map.png`.
 
@@ -78,7 +78,7 @@ Each block: what, how we came across it, how we proved it, what it was worth.
 - **Caveat:** 120 days is only about 1.9 cycles, so the exact period is hard to pin down.
 
 ### 2.8 Destination hubs
-- About 3,693 hubs at 40 m. About 10% of drops add +8 to +11.5 minutes. Found by clustering drop points and checking the residual.
+- About 3,693 hubs at 40 m. About 10 to 20% of measurable hubs add roughly +5 to +10 minutes (shrunk toward zero; the unshrunk size is larger). Found by clustering drop points and checking the residual.
 
 ### 2.9 Where the error lives (run `analysis/d1_noise.py` and `analysis/d2_error_budget.py`)
 Out-of-fold RMSE of our best single model is 4.9956. Splitting all orders into four slices that do not overlap:

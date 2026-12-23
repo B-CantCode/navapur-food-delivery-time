@@ -193,7 +193,7 @@ def all_queue_features(df):
 def river_features(df, vehicle_number, river_file):
     """If the river lies between restaurant and drop, the rider must pass a bridge.
 
-    river_file holds the river line (klat, klon) and the latitude of the four bridges (bl).
+    river_file holds the river line (klat, klon) and the latitude of the bridges (bl; this older, rougher river file lists four, the finer v4 line used by the physics stage has three).
     Returns a table of river features and the route length in km.
     """
     river = np.load(river_file)
