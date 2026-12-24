@@ -1,5 +1,9 @@
 # Navapur Food Delivery Time: reading a fictional city
 
+## 👉 [**Don't read all this. Open the interactive deck.**](https://b-cantcode.github.io/navapur-food-delivery-time/)
+
+Click through the city: close a bridge, zoom into a restaurant, replay every discovery. Arrow keys move between slides.
+
 AI Confluence 2026 (IIT Guwahati), Team **Tung**. Predict `delivery_minutes` for 33,061 orders from 77,382 past orders (score: RMSE, lower is better).
 
 ![The city we found: dots become restaurants, a river with three bridges, a rider's day, a late clock, a 63-day swing and storm days](assets/city.gif)
