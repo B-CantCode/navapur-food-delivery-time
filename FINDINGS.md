@@ -70,7 +70,7 @@ Each block: what, how we came across it, how we proved it, what it was worth.
 
 ### 2.6 Storm days
 - **Came across it:** the average minutes per kilometre jumps on a set of whole days.
-- **Proof:** about 19 of 120 days are slow, about +1.85 min/km, city-wide. Re-checked on raw data: every vehicle type slows by 26% to 34%, and the slowdown is the same for cheap and expensive orders (ratio 1.34, 1.31, 1.31), so there is no vehicle or order-value interaction.
+- **Proof:** about 19 of 120 days are slow, about +1.85 min/km, city-wide. Re-checked on raw data: on the model's 19 days every vehicle type slows by 25% to 39%, and cheap and expensive orders slow alike (ratio 1.37, 1.34, 1.34; `analysis/d4_storm_days.py`), so there is no vehicle or order-value interaction.
 
 ### 2.7 The 9-week rider-rating cycle
 - **Came across it:** Gemini noticed that the set of ratings in a rider group repeats with a period of 9 weeks; we checked it independently.

@@ -17,7 +17,7 @@ A restaurant is slower when orders arrive close together. A queue that fades wit
 Some trips are far longer than the straight line. Mapping the errors reveals a line nobody crosses freely: a **river with three bridges**. About 14.4% of trips cross it, and the route is restaurant, bridge, drop. Using the road distance was our biggest single jump.
 
 ### 1:00 pm. Storm days
-On 19 of 120 days everybody is slower, in every area and for every vehicle by a similar ratio (1.26 to 1.34). A per-day factor in the model finds them.
+On 19 of 120 days everybody is slower, in every area and for every vehicle by a similar ratio (1.25 to 1.39). A per-day factor in the model finds them (`analysis/d4_storm_days.py`).
 
 ### 6:30 pm. The same address, again
 Some drop-off places cost extra whoever the rider is: about 3,693 drop hubs (drops within 40 m), and about 10% to 20% of the hubs we can measure add roughly 5 to 10 minutes (after shrinking toward zero).

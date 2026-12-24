@@ -12,7 +12,7 @@ AI Confluence 2026 (IIT Guwahati), Team **Tung**. Predict `delivery_minutes` for
 | Final blend, out of fold (nested CV) | 4.723 |
 | Final blend, public leaderboard | 4.798 |
 
-Raw `train.csv` and `test.csv` only: no external data, no hand-labelling, no cached results.
+Raw `train.csv` and `test.csv` only: no external data, no hand-labelling, no cached model results. The one fitted input shipped with the repo is the river line (`artifacts/river_*.npz`), found from the training data.
 
 ## Reproduce
 
