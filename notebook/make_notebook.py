@@ -30,7 +30,7 @@ the rider-timeline features, the main model (CatBoost with categorical columns, 
 **Story and findings:** `README.md` and `FINDINGS.md` in the repo. **Run time:** several hours on a Kaggle T4 (the GPU is used for the two small nets only; the main model runs on the CPU and is the slow part).
 
 **What to expect.** On our own machine the main model scores 4.7289 out of fold and the final stage prints `nested-CV 4.7230` with weights about 0.066 (stack), 0.908 (main model), 0.026 (log-target CatBoost).
-Our submitted file scored 4.79838 public. Other stage scores (out-of-fold RMSE): physics model 5.991, stack 5.648.
+Two files are in our selection: the one made by this notebook on a Kaggle GPU (4.80171 public) and one from the same code on our own machine (4.79838 public). Other stage scores (out-of-fold RMSE): physics model 5.991, stack 5.648.
 Kaggle run (about 3 hours): main model 4.7298 out of fold, nested-CV 4.7239, weights 0.067 / 0.907 / 0.026. The prediction file differs slightly from the one made on our machine (hardware and thread order change the number of trees), so run-to-run differences are expected.
 
 Before running: attach the competition files as an input (a dataset that contains `train.csv`, `test.csv`, `sample_submission.csv`).
